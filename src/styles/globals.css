@@ -1,0 +1,226 @@
+@import "tailwindcss";
+
+@theme {
+  --color-neon: #00FF41;
+  --color-neon-dim: #10B981;
+  --color-neon-glow: #00FF4133;
+  --color-black: #000000;
+  --color-black-soft: #090909;
+  --color-glass: rgba(0, 255, 65, 0.03);
+  --color-glass-border: rgba(0, 255, 65, 0.2);
+
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-display: 'Orbitron', sans-serif;
+  --font-body: 'Inter', sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background: #000000;
+  color: #e0ffe0;
+  font-family: var(--font-body);
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: #00FF41 #090909;
+}
+
+body {
+  background: #000000;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+::-webkit-scrollbar {
+  width: 4px;
+}
+::-webkit-scrollbar-track { background: #090909; }
+::-webkit-scrollbar-thumb {
+  background: #00FF41;
+  border-radius: 4px;
+}
+
+/* Neon text glow utility */
+.neon-text {
+  color: #00FF41;
+  text-shadow:
+    0 0 7px #00FF41,
+    0 0 15px #00FF4188,
+    0 0 40px #00FF4144;
+}
+
+/* Glass panel */
+.glass-panel {
+  background: rgba(0, 255, 65, 0.03);
+  border: 1px solid rgba(0, 255, 65, 0.2);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 8px;
+}
+
+/* Neon glow box */
+.neon-border {
+  border: 1px solid #00FF41;
+  box-shadow:
+    0 0 5px #00FF4144,
+    0 0 20px #00FF4122,
+    inset 0 0 5px #00FF4111;
+}
+
+/* Scan line overlay */
+.scanlines::after {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 2px,
+    rgba(0,0,0,0.08) 2px,
+    rgba(0,0,0,0.08) 4px
+  );
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* Terminal cursor blink */
+@keyframes blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.cursor-blink { animation: blink 1s step-end infinite; }
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Draw border animation */
+@keyframes drawBorder {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+/* Glitch keyframes */
+@keyframes glitch-1 {
+  0%   { clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%); transform: translate(-3px, 0); }
+  50%  { clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%); transform: translate(3px, 0); }
+  100% { clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%); transform: translate(-3px, 0); }
+}
+@keyframes glitch-2 {
+  0%   { clip-path: polygon(0 40%, 100% 40%, 100% 60%, 0 60%); transform: translate(3px, 0); }
+  50%  { clip-path: polygon(0 20%, 100% 20%, 100% 50%, 0 50%); transform: translate(-3px, 0); }
+  100% { clip-path: polygon(0 40%, 100% 40%, 100% 60%, 0 60%); transform: translate(3px, 0); }
+}
+
+/* Gradient backgrounds */
+.hero-gradient {
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(0, 255, 65, 0.08) 0%, transparent 70%),
+              radial-gradient(ellipse 40% 40% at 80% 80%, rgba(16, 185, 129, 0.05) 0%, transparent 60%),
+              #000000;
+}
+
+.page-gradient {
+  background: radial-gradient(ellipse 60% 40% at 50% 0%, rgba(0, 255, 65, 0.05) 0%, transparent 70%),
+              #000000;
+}
+
+/* Input focus border draw */
+.input-field {
+  position: relative;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(0, 255, 65, 0.2);
+  color: #e0ffe0;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  padding: 0.75rem 0;
+  width: 100%;
+  outline: none;
+  transition: border-color 0.3s ease;
+}
+
+.input-field::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: #00FF41;
+  box-shadow: 0 0 8px #00FF41;
+  width: 0;
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.input-field:focus::after {
+  width: 100%;
+}
+
+/* Project card 3D tilt */
+.card-3d {
+  transform-style: preserve-3d;
+  transition: transform 0.1s ease;
+}
+
+/* Particle canvas full bleed */
+#particle-canvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Content above canvas */
+.page-content {
+  position: relative;
+  z-index: 10;
+}
+
+/* Timeline vertical line */
+.timeline-line {
+  background: linear-gradient(to bottom, transparent, #00FF41 20%, #00FF41 80%, transparent);
+}
+
+/* Loading skeleton shimmer */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.shimmer {
+  background: linear-gradient(90deg, #090909 25%, #0a1a0a 50%, #090909 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+/* Responsive typography */
+.text-hero {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 5vw, 4rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.text-section {
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 3vw, 2.5rem);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.text-mono {
+  font-family: var(--font-mono);
+  font-size: clamp(0.75rem, 1.5vw, 0.875rem);
+}
+
+/* Ensure sections have top offset for fixed navbar */
+section[id] {
+  scroll-margin-top: 70px;
+}
