@@ -1,8 +1,13 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import emailjs from '@emailjs/browser'
 
 type SubmitState = 'idle' | 'loading' | 'success' | 'error'
 type FormData = { name: string; email: string; message: string }
+
+const EMAILJS_SERVICE_ID = 'service_stvu0nv'
+const EMAILJS_TEMPLATE_ID = 'template_8svldmg'
+const EMAILJS_PUBLIC_KEY = 'g0JqCkGrLoP8PNfqW'
 
 // ─── InputField must live OUTSIDE ContactForm ────────────────────────────────
 // Defining it inside would create a new component type on every render,
@@ -121,19 +126,34 @@ export default function ContactForm() {
   const [formData, setFormData] = useState<FormData>({ name: '', email: '', message: '' })
   const [focused, setFocused] = useState<string | null>(null)
   const [submitState, setSubmitState] = useState<SubmitState>('idle')
+  const formRef = useRef<HTMLFormElement>(null)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!formData.name || !formData.email || !formData.message) return
 
     setSubmitState('loading')
-    // Simulate API call
-    await new Promise((r) => setTimeout(r, 1800))
-    setSubmitState('success')
-    setTimeout(() => {
-      setSubmitState('idle')
-      setFormData({ name: '', email: '', message: '' })
-    }, 3000)
+    try {
+      await emailjs.send(
+        EMAILJS_SERVICE_ID,
+        EMAILJS_TEMPLATE_ID,
+        {
+          from_name: formData.name,
+          from_email: formData.email,
+          message: formData.message,
+          to_name: 'Nandan Reddy',
+        },
+        EMAILJS_PUBLIC_KEY,
+      )
+      setSubmitState('success')
+      setTimeout(() => {
+        setSubmitState('idle')
+        setFormData({ name: '', email: '', message: '' })
+      }, 3000)
+    } catch {
+      setSubmitState('error')
+      setTimeout(() => setSubmitState('idle'), 3000)
+    }
   }
 
   return (
@@ -229,6 +249,20 @@ export default function ContactForm() {
               </motion.svg>
               <span style={{ fontFamily: 'JetBrains Mono', fontSize: '0.75rem', color: '#00FF41' }}>
                 message_sent!
+              </span>
+            </motion.div>
+          )}
+          {submitState === 'error' && (
+            <motion.div
+              key="error"
+              initial={{ scale: 0.5, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ opacity: 0 }}
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.75rem' }}
+            >
+              <span style={{ fontSize: '1.1rem' }}>⚠️</span>
+              <span style={{ fontFamily: 'JetBrains Mono', fontSize: '0.75rem', color: '#FF4141' }}>
+                error_sending — try again
               </span>
             </motion.div>
           )}
